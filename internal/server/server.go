@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io/fs"
 	"log"
+	"mime"
 	"net/http"
 	"time"
 
@@ -32,6 +33,9 @@ func (s *Server) routes() {
 	if err != nil {
 		log.Fatalf("failed to sub fs: %v", err)
 	}
+	// Ensure standard MIME types are registered
+	_ = mime.AddExtensionType(".css", "text/css; charset=utf-8")
+	_ = mime.AddExtensionType(".js", "text/javascript; charset=utf-8")
 	staticSub, err := fs.Sub(sub, "static")
 	if err != nil {
 		log.Fatalf("failed to sub static fs: %v", err)

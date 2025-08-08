@@ -23,6 +23,7 @@ func main() {
 		historyFlag  int
 		upThrFlag    int
 		downThrFlag  int
+		logUpdates   bool
 		configPath   string
 	)
 
@@ -34,6 +35,7 @@ func main() {
 	flag.IntVar(&historyFlag, "history", 100, "Number of most recent pings to keep for packet-loss calculation")
 	flag.IntVar(&upThrFlag, "up-threshold", 3, "Mark host UP if at least this many recent successes in window")
 	flag.IntVar(&downThrFlag, "down-threshold", 3, "Mark host DOWN if at least this many recent failures in window")
+	flag.BoolVar(&logUpdates, "log-updates", false, "Log per-host updates in realtime to stdout")
 	flag.StringVar(&configPath, "config", "", "Optional YAML config file path")
 	flag.Parse()
 
@@ -101,6 +103,22 @@ func main() {
 
 	mon := monitor.NewMonitor(cfg.Hosts, cfg.Interval, cfg.Timeout, cfg.History, cfg.UpThreshold, cfg.DownThreshold)
 	mon.Start()
+
+	if logUpdates {
+		go func() {
+			updates, cancel := mon.Subscribe()
+			defer cancel()
+			for snap := range updates {
+				for _, m := range snap {
+					status := "DOWN"
+					if m.Online {
+						status = "UP"
+					}
+					log.Printf("host=%s status=%s rtt_ms=%.2f loss=%.1f%% sent=%d recv=%d", m.Host, status, float64(m.LastRTT.Microseconds())/1000.0, m.PacketLoss, m.Sent, m.Received)
+				}
+			}
+		}()
+	}
 
 	srv := server.NewServer(mon)
 	addr := fmt.Sprintf("%s:%d", bindFlag, cfg.Port)
