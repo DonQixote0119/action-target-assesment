@@ -1,7 +1,6 @@
 package server
 
 import (
-    "context"
     "embed"
     "encoding/json"
     "io/fs"
@@ -32,7 +31,11 @@ func (s *Server) routes() {
     if err != nil {
         log.Fatalf("failed to sub fs: %v", err)
     }
-    fileServer := http.FileServer(http.FS(sub))
+    staticSub, err := fs.Sub(sub, "static")
+    if err != nil {
+        log.Fatalf("failed to sub static fs: %v", err)
+    }
+    fileServer := http.FileServer(http.FS(staticSub))
     s.mux.Handle("/static/", http.StripPrefix("/static/", fileServer))
     s.mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
         data, err := fs.ReadFile(sub, "index.html")
