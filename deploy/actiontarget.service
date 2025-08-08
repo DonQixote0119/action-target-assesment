@@ -1,0 +1,23 @@
+[Unit]
+Description=ActionTarget Host Monitor
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/actiontarget -hosts=1.1.1.1,8.8.8.8,example.com -port=8080 -interval=1s -timeout=2s -history=200
+Restart=always
+RestartSec=5s
+User=actiontarget
+Group=actiontarget
+AmbientCapabilities=CAP_NET_RAW
+CapabilityBoundingSet=CAP_NET_RAW
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+
+

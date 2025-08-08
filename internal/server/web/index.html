@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ActionTarget - Host Monitor</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script defer src="/static/app.js"></script>
+  <link rel="icon" href="data:," />
+  <meta name="color-scheme" content="dark light">
+  <style>
+    /* Small inline style to ensure background before CSS loads */
+    body { background: #0b1220; }
+  </style>
+  <meta name="description" content="Realtime host latency and availability dashboard" />
+  <meta name="theme-color" content="#0b1220" />
+</head>
+<body>
+  <header class="header">
+    <div class="brand">ActionTarget</div>
+    <div class="subtitle">Realtime Host Monitor</div>
+  </header>
+  <main class="container">
+    <section class="cards" id="cards"></section>
+    <section class="grid">
+      <div class="panel">
+        <h2>Latency (ms)</h2>
+        <canvas id="latencyChart"></canvas>
+      </div>
+      <div class="panel">
+        <h2>Packet Loss (%)</h2>
+        <canvas id="lossChart"></canvas>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>Details</h2>
+      <table class="table" id="metricsTable">
+        <thead>
+          <tr>
+            <th>Host</th>
+            <th>Status</th>
+            <th>Last RTT</th>
+            <th>Avg RTT</th>
+            <th>Min</th>
+            <th>Max</th>
+            <th>Sent</th>
+            <th>Received</th>
+            <th>Packet Loss</th>
+            <th>Last Change</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+  <footer class="footer">Made with Go · SSE realtime updates</footer>
+</body>
+</html>
+
+
