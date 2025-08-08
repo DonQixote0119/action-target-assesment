@@ -3,6 +3,7 @@ package server
 import (
 	"embed"
 	"encoding/json"
+	"fmt"
 	"io/fs"
 	"log"
 	"net/http"
@@ -51,6 +52,22 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("/api/metrics", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(s.mon.Snapshot())
+	})
+
+	// Prometheus-like plaintext metrics (simple)
+	s.mux.HandleFunc("/metrics", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/plain; version=0.0.4")
+		snap := s.mon.Snapshot()
+		for _, m := range snap {
+			fmt.Fprintf(w, "host_latency_last_ms{host=\"%s\"} %.3f\n", m.Host, float64(m.LastRTT.Microseconds())/1000.0)
+			fmt.Fprintf(w, "host_latency_avg_ms{host=\"%s\"} %.3f\n", m.Host, float64(m.AverageRTT.Microseconds())/1000.0)
+			fmt.Fprintf(w, "host_packet_loss_percent{host=\"%s\"} %.3f\n", m.Host, m.PacketLoss)
+			up := 0
+			if m.Online {
+				up = 1
+			}
+			fmt.Fprintf(w, "host_up{host=\"%s\"} %d\n", m.Host, up)
+		}
 	})
 
 	// SSE stream of updates

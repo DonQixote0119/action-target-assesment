@@ -39,9 +39,12 @@ Command-line flags
 
 - `-hosts`: comma-separated list of hosts/IPs to monitor
 - `-port`: HTTP port for dashboard (default 8080)
+- `-bind`: bind address (default `0.0.0.0`; use `127.0.0.1` for localhost-only)
 - `-interval`: ping interval (e.g. `500ms`, `1s`)
 - `-timeout`: per-ping timeout (default 2s)
 - `-history`: window size for recent stats (currently used for packet loss calc baseline)
+- `-up-threshold`: mark host UP if at least this many recent successes in window (default 3)
+- `-down-threshold`: mark host DOWN if at least this many recent failures in window (default 3)
 - `-config`: optional YAML config file
 
 YAML config example
