@@ -24,7 +24,7 @@ func TestLoss(t *testing.T) {
 }
 
 func TestMonitorSubscribeBroadcast(t *testing.T) {
-	m := NewMonitor([]string{"example.com"}, 0, 0, 10)
+	m := NewMonitor([]string{"example.com"}, 0, 0, 10, 0, 0)
 	ch, cancel := m.Subscribe()
 	defer cancel()
 
